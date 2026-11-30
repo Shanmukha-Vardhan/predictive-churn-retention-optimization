@@ -1,11 +1,15 @@
 # Predictive Churn & Prescriptive Retention Optimization
 ### Non-Contractual Retail Analytics Engine on 1.07M Transactional Events
 
+[![Live Case Study](https://img.shields.io/badge/Live_Case_Study-msba--2026--2027.web.app-000000?style=for-the-badge&logo=google-chrome&logoColor=white)](https://msba-2026-2027.web.app/projects/predictive-churn-retention-optimization)
 [![Python 3.9+](https://img.shields.io/badge/Python-3.9+-000000?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
 [![Scikit-Learn](https://img.shields.io/badge/Scikit--Learn-1.6+-000000?style=for-the-badge&logo=scikit-learn&logoColor=white)](https://scikit-learn.org/)
 [![SQLite3](https://img.shields.io/badge/SQLite3-Indexed_DB-000000?style=for-the-badge&logo=sqlite&logoColor=white)](https://www.sqlite.org/)
 [![Model Performance](https://img.shields.io/badge/ROC--AUC-0.8236-000000?style=for-the-badge)](https://github.com/)
 [![Prescriptive Uplift](https://img.shields.io/badge/Profit_Uplift-+13.4%25-000000?style=for-the-badge)](https://github.com/)
+
+> 🔗 **Interactive Web App & Full Case Study:**  
+> **[https://msba-2026-2027.web.app/projects/predictive-churn-retention-optimization](https://msba-2026-2027.web.app/projects/predictive-churn-retention-optimization)**
 
 ---
 
@@ -211,4 +215,4 @@ python3 project_1/dashboard/app.py
 * **Author:** Shanmukha Vardhan
 * **Program:** Master of Science in Business Analytics (MSBA)
 * **Specialization:** Customer Analytics, Prescriptive Economics, Predictive Modeling
-* **Portfolio:** [Live Case Study](http://127.0.0.1:5173/projects/predictive-churn-retention-optimization)
+* **Portfolio:** [Live Case Study](https://msba-2026-2027.web.app/projects/predictive-churn-retention-optimization)
