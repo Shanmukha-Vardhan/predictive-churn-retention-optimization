@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Churn & Retention Simulator | MSBA Executive Suite</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --bg: #ffffff;
+            --surface: #ffffff;
+            --text-main: #0a0a0a;
+            --text-muted: #737373;
+            --border: #e5e5e5;
+            --border-dark: #171717;
+            --black: #000000;
+            --gray-100: #f5f5f5;
+            --gray-200: #e5e5e5;
+            --gray-800: #262626;
+            --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text-main);
+            font-family: var(--font-sans);
+            line-height: 1.5;
+            -webkit-font-smoothing: antialiased;
+            padding: 40px 24px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        header {
+            border-bottom: 2px solid var(--border-dark);
+            padding-bottom: 24px;
+            margin-bottom: 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+        }
+
+        .header-title h1 {
+            font-size: 28px;
+            font-weight: 700;
+            letter-spacing: -0.03em;
+            text-transform: uppercase;
+        }
+
+        .header-title p {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-top: 4px;
+            font-family: var(--font-mono);
+            letter-spacing: -0.01em;
+        }
+
+        .header-badge {
+            font-family: var(--font-mono);
+            font-size: 11px;
+            text-transform: uppercase;
+            border: 1px solid var(--border-dark);
+            padding: 6px 12px;
+            background: var(--black);
+            color: var(--bg);
+            font-weight: 600;
+        }
+
+        /* Grid */
+        .grid-4 {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin-bottom: 32px;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            margin-bottom: 32px;
+        }
+
+        /* Metric Cards */
+        .card {
+            border: 1px solid var(--border);
+            padding: 20px;
+            background: var(--surface);
+            transition: border-color 0.15s ease;
+        }
+
+        .card:hover {
+            border-color: var(--border-dark);
+        }
+
+        .card-header {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--text-muted);
+            font-family: var(--font-mono);
+            margin-bottom: 8px;
+        }
+
+        .card-value {
+            font-size: 32px;
+            font-weight: 700;
+            letter-spacing: -0.04em;
+            font-family: var(--font-mono);
+        }
+
+        .card-subtext {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: 6px;
+        }
+
+        /* Simulator Controls */
+        .simulator-box {
+            border: 2px solid var(--border-dark);
+            padding: 28px;
+            margin-bottom: 32px;
+        }
+
+        .box-title {
+            font-size: 15px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: -0.01em;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .box-title span {
+            font-family: var(--font-mono);
+            font-size: 11px;
+            color: var(--text-muted);
+            font-weight: normal;
+        }
+
+        .slider-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            margin-bottom: 28px;
+        }
+
+        .control-group label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-family: var(--font-mono);
+        }
+
+        .control-group label span {
+            color: var(--text-muted);
+        }
+
+        input[type="range"] {
+            -webkit-appearance: none;
+            width: 100%;
+            height: 4px;
+            background: var(--gray-200);
+            outline: none;
+            border-radius: 0;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 16px;
+            height: 16px;
+            background: var(--black);
+            cursor: pointer;
+            border: 2px solid var(--black);
+        }
+
+        /* Prescriptive Results Row */
+        .results-banner {
+            background: var(--gray-100);
+            border: 1px solid var(--border);
+            padding: 20px;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+        }
+
+        .res-item .res-label {
+            font-size: 10px;
+            text-transform: uppercase;
+            font-family: var(--font-mono);
+            color: var(--text-muted);
+            margin-bottom: 4px;
+        }
+
+        .res-item .res-num {
+            font-size: 24px;
+            font-weight: 700;
+            font-family: var(--font-mono);
+            letter-spacing: -0.03em;
+        }
+
+        .res-item .res-uplift {
+            font-size: 11px;
+            font-family: var(--font-mono);
+            font-weight: 600;
+            margin-top: 2px;
+        }
+
+        /* Segment Table */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+
+        th {
+            text-align: left;
+            padding: 12px 14px;
+            border-bottom: 2px solid var(--border-dark);
+            font-size: 11px;
+            text-transform: uppercase;
+            font-family: var(--font-mono);
+            letter-spacing: 0.05em;
+        }
+
+        td {
+            padding: 12px 14px;
+            border-bottom: 1px solid var(--border);
+            font-family: var(--font-mono);
+        }
+
+        tr:hover td {
+            background-color: var(--gray-100);
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 3px 8px;
+            font-size: 11px;
+            font-family: var(--font-mono);
+            font-weight: 600;
+            border: 1px solid var(--border-dark);
+        }
+
+        .badge-dark {
+            background: var(--black);
+            color: var(--bg);
+        }
+
+        .badge-outline {
+            background: var(--bg);
+            color: var(--black);
+        }
+
+        .badge-gray {
+            background: var(--gray-200);
+            color: var(--black);
+            border-color: var(--gray-200);
+        }
+
+        /* Chart Canvas */
+        .chart-wrapper {
+            position: relative;
+            height: 280px;
+            width: 100%;
+        }
+
+        footer {
+            margin-top: 48px;
+            padding-top: 20px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            font-family: var(--font-mono);
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- Header -->
+    <header>
+        <div class="header-title">
+            <h1>Customer Retention & Churn Cockpit</h1>
+            <p>MSBA Decision Analytics // Non-Contractual Retail Dataset (1.07M Events)</p>
+        </div>
+        <div class="header-badge">
+            Model: HistGradientBoosting (AUC 0.82)
+        </div>
+    </header>
+
+    <!-- Top Line Macro Metrics -->
+    <div class="grid-4">
+        <div class="card">
+            <div class="card-header">Audited Customer Base</div>
+            <div class="card-value">{{ total_customers }}</div>
+            <div class="card-subtext">Active observation window</div>
+        </div>
+        <div class="card">
+            <div class="card-header">Overall Churn Rate</div>
+            <div class="card-value">{{ churn_rate }}%</div>
+            <div class="card-subtext">Zero purchases in 100-day window</div>
+        </div>
+        <div class="card">
+            <div class="card-header">Total Tracked Revenue</div>
+            <div class="card-value">{{ total_revenue }}</div>
+            <div class="card-subtext">Net commercial purchases</div>
+        </div>
+        <div class="card">
+            <div class="card-header">Revenue at Risk</div>
+            <div class="card-value">{{ rev_at_risk }}</div>
+            <div class="card-subtext">P(Churn) ≥ 0.50 threshold</div>
+        </div>
+    </div>
+
+    <!-- PRESCRIPTIVE DECISION SIMULATOR -->
+    <div class="simulator-box">
+        <div class="box-title">
+            Prescriptive Retention ROI Simulator
+            <span>Adjust commercial levers to optimize net profit</span>
+        </div>
+
+        <div class="slider-grid">
+            <div class="control-group">
+                <label>Offer Cost (£) <span id="val-cost">£20</span></label>
+                <input type="range" id="input-cost" min="5" max="60" step="5" value="20" oninput="runSimulation()">
+            </div>
+            <div class="control-group">
+                <label>Margin Saved (£) <span id="val-margin">£400</span></label>
+                <input type="range" id="input-margin" min="100" max="800" step="25" value="400" oninput="runSimulation()">
+            </div>
+            <div class="control-group">
+                <label>Save Rate (%) <span id="val-save">25%</span></label>
+                <input type="range" id="input-save" min="5" max="50" step="5" value="25" oninput="runSimulation()">
+            </div>
+            <div class="control-group">
+                <label>Churn Cutoff (T) <span id="val-thresh">0.19</span></label>
+                <input type="range" id="input-thresh" min="0.05" max="0.85" step="0.02" value="0.19" oninput="runSimulation()">
+            </div>
+        </div>
+
+        <!-- Prescriptive Live Banner -->
+        <div class="results-banner">
+            <div class="res-item">
+                <div class="res-label">Targeted Customers</div>
+                <div class="res-num" id="out-contacted">--</div>
+                <div class="res-uplift" id="out-contacted-pct">-- % of base</div>
+            </div>
+            <div class="res-item">
+                <div class="res-label">Campaign Cost</div>
+                <div class="res-num" id="out-cost">--</div>
+                <div class="res-uplift">Voucher/outreach budget</div>
+            </div>
+            <div class="res-item">
+                <div class="res-label">Gross Value Saved</div>
+                <div class="res-num" id="out-gross">--</div>
+                <div class="res-uplift">Preserved margin</div>
+            </div>
+            <div class="res-item">
+                <div class="res-label">Net Retention Profit</div>
+                <div class="res-num" id="out-profit">--</div>
+                <div class="res-uplift" id="out-uplift">-- vs baseline</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts & Segmentation -->
+    <div class="grid-2">
+        <div class="card">
+            <div class="box-title">
+                Retention Profit vs. Cutoff Curve
+                <span>B&W Optimization Frontier</span>
+            </div>
+            <div class="chart-wrapper">
+                <canvas id="profitChart"></canvas>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="box-title">
+                RFM Persona Segmentation
+                <span>K-Means Value Clusters</span>
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Segment Persona</th>
+                        <th>Customers</th>
+                        <th>Median Spend</th>
+                        <th>Revenue</th>
+                        <th>Churn %</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for seg in segments %}
+                    <tr>
+                        <td>
+                            {% if 'Champions' in seg.name %}
+                            <span class="badge badge-dark">{{ seg.name }}</span>
+                            {% elif 'At-Risk' in seg.name %}
+                            <span class="badge badge-outline">{{ seg.name }}</span>
+                            {% else %}
+                            <span class="badge badge-gray">{{ seg.name }}</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ seg.count }} ({{ seg.pct_cust }}%)</td>
+                        <td>£{{ seg.median_spend }}</td>
+                        <td>£{{ "{:,.0f}".format(seg.total_spend) }}</td>
+                        <td>{{ seg.churn_rate }}%</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Actionable Customer Target List -->
+    <div class="card">
+        <div class="box-title">
+            Priority Action List: At-Risk High-Value Wholesalers
+            <span>Top revenue accounts requiring immediate concierge retention</span>
+        </div>
+        <table>
+            <thead>
+                <tr>
+                    <th>Customer ID</th>
+                    <th>Country</th>
+                    <th>Total Spend</th>
+                    <th>Orders</th>
+                    <th>Days Inactive</th>
+                    <th>Predicted Churn Risk</th>
+                    <th>Intervention Playbook</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for c in high_value_at_risk %}
+                <tr>
+                    <td><strong>#{{ "{:.0f}".format(c.customer_id) }}</strong></td>
+                    <td>{{ c.country }}</td>
+                    <td>£{{ "{:,.2f}".format(c.monetary_total) }}</td>
+                    <td>{{ c.frequency }}</td>
+                    <td>{{ c.recency_days }} days</td>
+                    <td>
+                        <span class="badge badge-dark">{{ "{:.1f}%".format(c.churn_probability * 100) }}</span>
+                    </td>
+                    <td>
+                        <span class="badge badge-outline">Concierge Call + 15% Wholesale Credit</span>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <footer>
+        <div>MSBA Capstone Portfolio // Customer Retention & Behavioral Economics</div>
+        <div>Engineered with Python, SQLite, Scikit-Learn & Chart.js</div>
+    </footer>
+</div>
+
+<script>
+let profitChart = null;
+
+function runSimulation() {
+    const cost = parseFloat(document.getElementById('input-cost').value);
+    const margin = parseFloat(document.getElementById('input-margin').value);
+    const saveRate = parseFloat(document.getElementById('input-save').value);
+    const thresh = parseFloat(document.getElementById('input-thresh').value);
+
+    // Update labels
+    document.getElementById('val-cost').innerText = '£' + cost;
+    document.getElementById('val-margin').innerText = '£' + margin;
+    document.getElementById('val-save').innerText = saveRate + '%';
+    document.getElementById('val-thresh').innerText = thresh.toFixed(2);
+
+    fetch('/api/simulate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+            cost: cost,
+            margin: margin,
+            save_rate: saveRate,
+            threshold: thresh
+        })
+    })
+    .then(res => res.json())
+    .then(data => {
+        const m = data.active_metrics;
+        document.getElementById('out-contacted').innerText = m.contacted_count.toLocaleString();
+        document.getElementById('out-contacted-pct').innerText = m.contacted_pct + '% of total base';
+        document.getElementById('out-cost').innerText = '£' + m.campaign_cost.toLocaleString();
+        document.getElementById('out-gross').innerText = '£' + m.gross_saved.toLocaleString();
+        document.getElementById('out-profit').innerText = '£' + m.net_profit.toLocaleString();
+
+        const deltaSpan = document.getElementById('out-uplift');
+        if (m.profit_delta >= 0) {
+            deltaSpan.innerText = '+£' + m.profit_delta.toLocaleString() + ' vs 0.50 cutoff';
+            deltaSpan.style.color = '#000000';
+        } else {
+            deltaSpan.innerText = '-£' + Math.abs(m.profit_delta).toLocaleString() + ' vs 0.50 cutoff';
+            deltaSpan.style.color = '#737373';
+        }
+
+        updateChart(data.curve, thresh);
+    });
+}
+
+function updateChart(curve, activeThresh) {
+    const labels = curve.map(d => d.threshold);
+    const profits = curve.map(d => d.net_profit);
+
+    if (profitChart) {
+        profitChart.destroy();
+    }
+
+    const ctx = document.getElementById('profitChart').getContext('2d');
+    profitChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: labels,
+            datasets: [{
+                label: 'Net Retention Profit (£)',
+                data: profits,
+                borderColor: '#000000',
+                backgroundColor: 'rgba(0, 0, 0, 0.04)',
+                borderWidth: 2,
+                fill: true,
+                tension: 0.1,
+                pointRadius: 0,
+                pointHoverRadius: 4
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false },
+                tooltip: {
+                    backgroundColor: '#000000',
+                    titleFont: { family: 'ui-monospace' },
+                    bodyFont: { family: 'ui-monospace' },
+                    callbacks: {
+                        label: function(context) {
+                            return 'Net Profit: £' + context.parsed.y.toLocaleString();
+                        }
+                    }
+                }
+            },
+            scales: {
+                x: {
+                    title: { display: true, text: 'Probability Cutoff Threshold', font: { family: 'ui-monospace', size: 10 } },
+                    grid: { color: '#f0f0f0' },
+                    ticks: { font: { family: 'ui-monospace', size: 10 } }
+                },
+                y: {
+                    title: { display: true, text: 'Net Profit (£)', font: { family: 'ui-monospace', size: 10 } },
+                    grid: { color: '#f0f0f0' },
+                    ticks: {
+                        font: { family: 'ui-monospace', size: 10 },
+                        callback: function(value) { return '£' + (value/1000) + 'k'; }
+                    }
+                }
+            }
+        }
+    });
+}
+
+// Initial simulation run on page load
+window.onload = function() {
+    runSimulation();
+};
+</script>
+
+</body>
+</html>

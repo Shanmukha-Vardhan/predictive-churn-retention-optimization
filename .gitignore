@@ -1,0 +1,6 @@
+# Raw large binary data
+data/raw/*.xlsx
+data/raw/*.zip
+*.db
+__pycache__/
+.DS_Store
